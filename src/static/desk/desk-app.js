@@ -325,8 +325,7 @@ function renderCards(visibleIds, childCountMap) {
             <span>${esc(n.cat ? `${meta.label} · ${n.cat}` : meta.label)}</span>
           </span>
           <span>
-            ${n.status === 'starred' ? '<span class="status-tag starred">★ 重点</span>' : ''}
-            <button class="mini-btn" data-act="star" title="标记/取消重点深挖">${n.status === 'starred' ? '取消' : '★ 重点'}</button>
+            <button class="mini-btn" data-act="star" title="标记/取消重点深挖">${n.status === 'starred' ? '已标重点' : '标重点'}</button>
           </span>
         </div>
         <h3 class="card-title">${esc(n.title)}</h3>
@@ -834,7 +833,7 @@ function drawMinimap() {
   const vwW = window.innerWidth / ui.zoom;
   const vwH = window.innerHeight / ui.zoom;
   const vp = toMini(vwLeft, vwTop);
-  ctx.strokeStyle = accent;
+  ctx.strokeStyle = style.getPropertyValue('--color-border-emphasized').trim() || 'rgba(255,255,255,0.28)';
   ctx.lineWidth = 1.2;
   ctx.strokeRect(vp.x, vp.y, vwW * scale, vwH * scale);
 }
@@ -1097,10 +1096,10 @@ function fitAllCards(animate = false) {
     maxY = Math.max(maxY, n.y + 110);
   }
   const availW = Math.max(320, window.innerWidth - 96);
-  const availH = Math.max(280, window.innerHeight - 175);
-  const nextZoom = Math.max(0.5, Math.min(0.95, Math.min(availW / (maxX - minX), availH / (maxY - minY))));
+  const availH = Math.max(280, window.innerHeight - 215);
+  const nextZoom = Math.max(0.5, Math.min(0.92, Math.min(availW / (maxX - minX), availH / (maxY - minY))));
   const cx = (minX + maxX) / 2;
-  const cy = (minY + maxY) / 2 + 12;
+  const cy = (minY + maxY) / 2 - 22;
   if (animate) {
     flyToWorld(cx, cy, nextZoom);
   } else {
