@@ -7,13 +7,13 @@ export const TREE_GAP = 112;
 export function estimateCardHeight(node) {
   if (node.status === 'falsified') {
     const reasonLines = Math.max(1, Math.ceil(String(node.killReason || node.risk || '').length / 18));
-    return 66 + reasonLines * 18;
+    return 62 + reasonLines * 18;
   }
   const titleLines = Math.max(1, Math.ceil(String(node.title || '').length / 13));
-  const summaryLines = Math.max(1, Math.ceil(String(node.summary || '').length / 17));
+  const summaryLines = Math.min(2, Math.max(1, Math.ceil(String(node.summary || '').length / 18)));
   const specRows = (node.earn ? 1 : 0) + (node.barrier ? 1 : 0) + (node.radarPack || node.type === 'origin' ? 1 : 0);
-  const specHeight = specRows >= 2 ? 48 : (specRows === 1 ? 26 : 0);
-  return 92 + titleLines * 22 + summaryLines * 20 + specHeight;
+  const specHeight = specRows >= 2 ? 44 : (specRows === 1 ? 24 : 0);
+  return 86 + titleLines * 20 + summaryLines * 19 + specHeight;
 }
 
 /**
