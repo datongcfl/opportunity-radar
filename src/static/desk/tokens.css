@@ -33,46 +33,53 @@
   /* Shape / Radius */
   --radius-inner: 6px;
   --radius-element: 8px;
-  --radius-container: 12px;
-  --radius-sheet: 14px;
+  --radius-container: 10px;
+  --radius-sheet: 12px;
   --radius-full: 9999px;
+
+  /* Unified 5-stage semantic status tokens (aligned with radar & opportunity-garden) */
+  --status-none: #71717a;
+  --status-evidence: #34d399;
+  --status-strong: #f59e0b;
+  --status-fruit: #eab308;
+  --status-danger: #ef4444;
 }
 
-/* 1. Astryx Stone Dark (矿石暗夜 · 温润矿物黑，告别廉价蓝黑) */
+/* 1. shadcn/ui Zinc Dark (Default precision canvas) */
 :root[data-theme="stone-dark"] {
-  --color-background-body: #161614;
-  --color-background-glow: rgba(212, 168, 114, 0.04);
-  --color-grid-dot: rgba(235, 230, 220, 0.075);
-  --color-background-surface: rgba(29, 28, 26, 0.92);
-  --color-background-card: rgba(34, 33, 30, 0.94);
-  --color-background-elevated: #282724;
-  --color-background-subtle: rgba(255, 250, 240, 0.055);
-  --color-overlay: rgba(10, 10, 9, 0.55);
+  --color-background-body: #09090b;
+  --color-background-glow: rgba(52, 211, 153, 0.035);
+  --color-grid-dot: rgba(255, 255, 255, 0.09);
+  --color-background-surface: rgba(17, 17, 20, 0.90);
+  --color-background-card: #111114;
+  --color-background-elevated: #18181b;
+  --color-background-subtle: rgba(255, 255, 255, 0.045);
+  --color-overlay: rgba(0, 0, 0, 0.58);
 
-  --color-text-primary: #edeae4;
-  --color-text-secondary: #a19d94;
-  --color-text-muted: #6b675f;
-  --color-accent: #d6a36c;
-  --color-on-accent: #181613;
+  --color-text-primary: #fafafa;
+  --color-text-secondary: #a1a1aa;
+  --color-text-muted: #71717a;
+  --color-accent: #fafafa;
+  --color-on-accent: #09090b;
 
-  --color-border: rgba(237, 234, 228, 0.09);
-  --color-border-emphasized: rgba(237, 234, 228, 0.2);
+  --color-border: rgba(255, 255, 255, 0.09);
+  --color-border-emphasized: rgba(255, 255, 255, 0.22);
 
-  --color-edge: rgba(237, 234, 228, 0.16);
-  --color-edge-active: #d6a36c;
-  --color-bridge: #c97d5d;
+  --color-edge: rgba(255, 255, 255, 0.16);
+  --color-edge-active: #34d399;
+  --color-bridge: #38bdf8;
 
-  --role-origin: #d6a36c;
-  --role-monetize: #cf7e59;
-  --role-skill: #6ea493;
-  --role-scenario: #7e9ac2;
-  --role-tool: #a788c4;
-  --color-starred: #e2b354;
-  --color-danger: #cf6666;
+  --role-origin: #fafafa;
+  --role-monetize: #f59e0b;
+  --role-skill: #34d399;
+  --role-scenario: #38bdf8;
+  --role-tool: #a78bfa;
+  --color-starred: #f59e0b;
+  --color-danger: #ef4444;
 
-  --shadow-low: 0 2px 8px rgba(0, 0, 0, 0.28);
-  --shadow-med: 0 12px 32px rgba(0, 0, 0, 0.38), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
-  --shadow-high: 0 24px 56px rgba(0, 0, 0, 0.58);
+  --shadow-low: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-med: 0 10px 28px rgba(0, 0, 0, 0.45);
+  --shadow-high: 0 22px 54px rgba(0, 0, 0, 0.65);
 }
 
 /* 2. Astryx Stone Light (温润矿纸 · 高可读性人文浅色) */
@@ -207,7 +214,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
   background-image:
     radial-gradient(circle at 50% 42%, var(--color-background-glow) 0%, transparent 65%),
     radial-gradient(var(--color-grid-dot) 1px, transparent 1px);
-  background-size: 100% 100%, 24px 24px;
+  background-size: 100% 100%, 20px 20px;
 }
 #desk.panning { cursor: grabbing; }
 #desk.bridging { cursor: crosshair; }
@@ -233,8 +240,10 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .edge-path.dimmed { opacity: 0.18; }
 
 .bridge-path {
-  fill: none; stroke: var(--color-bridge); stroke-width: 1.5; stroke-dasharray: 6 5;
+  fill: none; stroke: var(--color-bridge); stroke-width: 1.2; stroke-dasharray: 5 5; opacity: 0.26;
+  transition: opacity .16s ease, stroke-width .16s ease;
 }
+.bridge-path:hover { opacity: 0.88; stroke-width: 1.8; }
 .snap-line {
   stroke: var(--color-edge-active); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.65;
 }
@@ -252,46 +261,70 @@ button, input, textarea, select { font: inherit; color: inherit; }
   transition: border-color .16s, color .16s, opacity .16s;
 }
 .edge-pill:hover { border-color: var(--color-border-emphasized); color: var(--color-text-primary); }
-.edge-pill.bridge { color: var(--color-bridge); border-color: var(--color-bridge); }
+.edge-pill.bridge { color: var(--color-bridge); border-color: var(--color-bridge); opacity: 0.55; }
+.edge-pill.bridge:hover { opacity: 1; }
 .edge-pill.highlighted { color: var(--color-text-primary); border-color: var(--color-edge-active); }
 .edge-pill.dimmed { opacity: 0.16; }
 
-/* Spatial Cards */
+/* Spatial xyflow-style Cards */
 .fission-card {
-  position: absolute; width: 268px;
+  position: absolute; width: 292px;
   transform: translate(-50%, -50%);
   background: var(--color-background-card);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-container);
-  padding: var(--spacing-3-5) var(--spacing-4) var(--spacing-3);
+  padding: 12px 14px 10px 16px;
   box-shadow: var(--shadow-med);
-  backdrop-filter: blur(16px);
   cursor: pointer;
-  transition: border-color .16s ease, box-shadow .16s ease, opacity .18s ease;
+  transition: border-color .15s ease, box-shadow .15s ease, opacity .18s ease;
 }
 .fission-card.origin {
-  width: 292px;
-  padding: var(--spacing-4) 18px var(--spacing-3-5);
+  width: 288px;
+  padding: 13px 16px 11px 18px;
   border-color: var(--color-border-emphasized);
 }
+.card-stripe {
+  position: absolute; left: 0; top: 9px; bottom: 9px; width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--status-none);
+}
+.xy-handle {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--color-background-elevated);
+  border: 1.5px solid var(--color-border-emphasized);
+  pointer-events: none;
+}
+.xy-handle.left { left: -5px; }
+.xy-handle.right { right: -5px; }
 .fission-card:hover { border-color: var(--color-border-emphasized); }
 .fission-card.selected {
   border-color: var(--color-edge-active);
-  box-shadow: var(--shadow-high), 0 0 0 1.5px var(--color-edge-active);
+  box-shadow: var(--shadow-high), 0 0 0 1px var(--color-edge-active);
 }
 .fission-card.starred {
-  border-color: var(--color-starred);
-  box-shadow: var(--shadow-med), 0 0 0 1px var(--color-starred);
+  border-color: var(--color-border-emphasized);
 }
 .fission-card.falsified {
-  width: 236px;
-  padding: 9px 13px;
-  opacity: 0.56;
+  width: 248px;
+  padding: 9px 13px 9px 15px;
+  opacity: 0.72;
   border-style: dashed;
   background: var(--color-background-surface);
   box-shadow: none;
 }
-.fission-card.falsified:hover { opacity: 0.88; }
+.fission-card.falsified .card-summary,
+.fission-card.falsified .card-specs,
+.fission-card.falsified .card-footer {
+  display: none;
+}
+.fission-card.falsified:hover,
+.fission-card.falsified.selected {
+  opacity: 0.94;
+}
+.fission-card.falsified:hover .card-summary {
+  display: -webkit-box;
+}
 .fission-card.dimmed { opacity: 0.34; }
 
 /* Card Typography Hierarchy */
@@ -323,14 +356,18 @@ button, input, textarea, select { font: inherit; color: inherit; }
   line-height: 1.35;
 }
 .falsified .card-title {
-  font-size: 12.5px; text-decoration: line-through; color: var(--color-text-secondary); margin-bottom: 3px;
+  font-size: 12.5px; text-decoration: line-through; color: #94a3b8; margin-bottom: 3px;
 }
 
 .card-summary {
-  font-size: var(--text-body-size);
-  line-height: 1.58;
+  font-size: 12px;
+  line-height: 1.5;
   color: var(--color-text-secondary);
-  margin-bottom: var(--spacing-2-5);
+  margin-bottom: 8px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
   user-select: text;
 }
 .kill-reason {
@@ -513,8 +550,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
 }
 .pill-btn:hover { border-color: var(--color-border-emphasized); }
 .pill-btn.primary {
-  background: var(--color-accent); color: var(--color-on-accent); border-color: var(--color-accent);
-  font-weight: var(--font-weight-semibold);
+  background: var(--color-background-subtle); color: var(--color-text-primary); border-color: var(--color-border-emphasized);
+  font-weight: var(--font-weight-medium);
 }
 
 /* Bottom Controls & Minimap */
@@ -596,46 +633,60 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .palette-row:hover { background: var(--color-background-subtle); }
 .palette-meta { font-size: 11px; color: var(--color-text-muted); }
 
-/* Radar Coverage Matrix & Source Ledger Modal */
-.radar-modal-box {
-  width: min(760px, calc(100vw - 28px));
-  max-height: 82vh;
+/* Right-Side Non-Blocking shadcn Sheet Inspector (replaces centered blocking modal) */
+.inspector-sheet {
+  position: fixed; z-index: 55;
+  top: 66px; right: 16px; bottom: 64px;
+  width: min(468px, calc(100vw - 28px));
   display: flex; flex-direction: column;
   background: var(--color-background-elevated);
   border: 1px solid var(--color-border-emphasized);
-  border-radius: var(--radius-sheet); box-shadow: var(--shadow-high); overflow: hidden;
+  border-radius: var(--radius-sheet);
+  box-shadow: var(--shadow-high);
+  overflow: hidden;
+  transform: translateX(calc(100% + 28px));
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+}
+.inspector-sheet.open {
+  transform: translateX(0);
+  opacity: 1;
+  pointer-events: auto;
 }
 .radar-head {
-  padding: 16px 20px 12px; border-bottom: 1px solid var(--color-border);
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 14px 16px 11px; border-bottom: 1px solid var(--color-border);
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap;
 }
 .radar-summary-bar {
-  display: flex; align-items: center; gap: 8px; padding: 10px 20px;
+  display: flex; align-items: center; gap: 6px; padding: 9px 16px;
   border-bottom: 1px solid var(--color-border); background: var(--color-background-subtle);
-  flex-wrap: wrap; font-size: 11.5px; font-variant-numeric: tabular-nums;
+  flex-wrap: wrap; font-size: 11px; font-variant-numeric: tabular-nums;
 }
 .lvl-badge {
   display: inline-flex; align-items: center; gap: 4px;
-  padding: 2px 8px; border-radius: var(--radius-full);
-  font: 600 10.5px var(--font-mono); text-transform: uppercase;
+  padding: 2px 7px; border-radius: 5px;
+  font: 600 10px var(--font-mono); text-transform: uppercase;
 }
-.lvl-strong { background: rgba(78, 184, 151, 0.16); color: var(--role-skill); }
-.lvl-evidence { background: rgba(126, 154, 194, 0.18); color: var(--role-scenario); }
-.lvl-mention { background: rgba(226, 179, 84, 0.16); color: var(--color-starred); }
-.lvl-none { background: rgba(207, 102, 102, 0.16); color: var(--color-danger); }
+.lvl-strong { background: rgba(245, 158, 11, 0.16); color: var(--status-strong); }
+.lvl-evidence { background: rgba(52, 211, 153, 0.16); color: var(--status-evidence); }
+.lvl-mention { background: rgba(56, 189, 248, 0.16); color: var(--color-bridge); }
+.lvl-none { background: rgba(239, 68, 68, 0.15); color: var(--status-danger); }
 
 .radar-tabs {
-  display: flex; gap: 6px; padding: 8px 20px 0; border-bottom: 1px solid var(--color-border);
+  display: flex; gap: 2px; padding: 6px 14px 0; border-bottom: 1px solid var(--color-border);
+  overflow-x: auto;
 }
 .radar-tab {
   background: none; border: 0; border-bottom: 2px solid transparent;
-  padding: 7px 10px; font-size: 12px; color: var(--color-text-secondary); cursor: pointer;
+  padding: 7px 9px; font-size: 11.5px; color: var(--color-text-secondary);
+  cursor: pointer; white-space: nowrap;
 }
 .radar-tab.active {
   color: var(--color-text-primary); border-bottom-color: var(--color-edge-active); font-weight: var(--font-weight-semibold);
 }
 .radar-body {
-  flex: 1; min-height: 0; overflow-y: auto; padding: 16px 20px;
+  flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px;
 }
 .matrix-grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 10px;

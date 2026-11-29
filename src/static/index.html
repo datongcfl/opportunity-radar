@@ -40,11 +40,10 @@
 
   <div id="marqueeBox"></div>
 
-  <!-- Bottom-Left Workflow Filter & Hint Bar -->
+  <!-- Bottom-Left Workflow Filter -->
   <div class="bottom-left-bar">
-    <button class="filter-chip" id="starFilterBtn">★ 只看重点深挖</button>
-    <span style="opacity:.35">|</span>
-    <span>双击卡片原位精修 · 点 RADAR 徽标查看模块覆盖矩阵 · 底部圆点拖拉跨界桥</span>
+    <button class="filter-chip" id="starFilterBtn">★ 只看重点</button>
+    <button class="filter-chip" title="双击卡片原位精修 · 点 RADAR 查看覆盖矩阵 · 底部圆点拖拉跨界桥 · ⌘K 切换行业">?</button>
   </div>
 
   <!-- Bottom-Right Minimap + Astryx Theme & Layout Dock -->
@@ -75,32 +74,31 @@
     </div>
   </div>
 
-  <!-- Live Radar Coverage Matrix & Source Ledger Modal -->
-  <div class="modal-backdrop" id="radarModal">
-    <div class="radar-modal-box">
-      <div class="radar-head">
-        <div>
-          <div style="font-size:15.5px;font-weight:700;" id="radarModalTitle">radar 行业证据审计矩阵</div>
-          <div style="font-size:11.5px;color:var(--color-text-secondary);" id="radarModalSub">按模块核查真凭实据与缺口</div>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <select class="form-select" id="radarPackSelect" style="width:auto;margin:0;padding:5px 10px;font-size:12px;"></select>
-          <button class="pill-btn" id="radarProbeModeBtn" title="把当前画布分支一键翻译成 radar pack.json 并启动首轮搜证">新建探针</button>
-          <button class="pill-btn" id="radarRunBtn" title="基于当前 seeds 离线重算覆盖矩阵与主张（不重新抓取网页）">离线重算统计</button>
-          <button class="pill-btn primary" id="radarVerifyBtn" title="联网抓取页面并逐条核验 quotes 原文，刷新 strong/high 证据">联网核验引文</button>
-          <button class="pill-btn" id="radarCloseBtn">关闭</button>
-        </div>
+  <!-- Right-Side Non-Blocking shadcn Sheet Inspector & Live Radar Ledger -->
+  <aside class="inspector-sheet" id="radarModal" aria-label="节点详情与 radar 证据抽屉">
+    <div class="radar-head">
+      <div style="min-width:0;flex:1;">
+        <div style="font-size:14.5px;font-weight:700;" id="radarModalTitle">radar 证据审计抽屉</div>
+        <div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px;" id="radarModalSub">按模块核查真凭实据与缺口</div>
       </div>
-      <div class="radar-summary-bar" id="radarSummaryBar">加载中…</div>
-      <div class="radar-tabs">
-        <button class="radar-tab active" data-rtab="matrix">模块×子系统覆盖矩阵</button>
-        <button class="radar-tab" data-rtab="claims">商业主张核验 (Claims)</button>
-        <button class="radar-tab" data-rtab="sources">已核验来源账本</button>
-        <button class="radar-tab" data-rtab="gaps">空白与单源缺口 (gaps.md)</button>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <select class="form-select" id="radarPackSelect" style="width:auto;max-width:170px;margin:0;padding:4px 8px;font-size:11.5px;"></select>
+        <button class="pill-btn" id="radarProbeModeBtn" title="把当前画布分支一键翻译成 radar pack.json 并启动首轮搜证">探针</button>
+        <button class="pill-btn" id="radarRunBtn" title="基于当前 seeds 离线重算覆盖矩阵与主张（不重新抓取网页）">离线重算</button>
+        <button class="pill-btn primary" id="radarVerifyBtn" title="联网抓取页面并逐条核验 quotes 原文，刷新 strong/high 证据">联网核验</button>
+        <button class="pill-btn" id="radarCloseBtn">✕</button>
       </div>
-      <div class="radar-body" id="radarBody"></div>
     </div>
-  </div>
+    <div class="radar-summary-bar" id="radarSummaryBar">加载中…</div>
+    <div class="radar-tabs">
+      <button class="radar-tab" data-rtab="detail">节点详情</button>
+      <button class="radar-tab active" data-rtab="matrix">覆盖矩阵</button>
+      <button class="radar-tab" data-rtab="claims">商业主张</button>
+      <button class="radar-tab" data-rtab="sources">来源账本</button>
+      <button class="radar-tab" data-rtab="gaps">缺口</button>
+    </div>
+    <div class="radar-body" id="radarBody"></div>
+  </aside>
 
   <!-- Export Action & Radar Evidence Brief Modal -->
   <div class="modal-backdrop" id="briefModal">

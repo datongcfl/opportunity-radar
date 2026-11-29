@@ -286,10 +286,20 @@ function renderCards(visibleIds, childCountMap) {
     el.style.top = n.y + 'px';
     el.dataset.id = n.id;
 
+    const stageColor = n.status === 'falsified'
+      ? 'var(--status-danger)'
+      : ((n.did > 0 && n.valid > 0)
+        ? 'var(--status-fruit)'
+        : (n.status === 'starred'
+          ? 'var(--status-strong)'
+          : ((n.radarPack || filledEv >= 3) ? 'var(--status-evidence)' : 'var(--status-none)')));
+
     if (n.status === 'falsified') {
       el.innerHTML = `
+        <span class="card-stripe" style="background:${stageColor}"></span>
+        <span class="xy-handle left"></span>
         <div class="card-kicker" style="margin-bottom:3px;">
-          <span class="kicker-left"><i class="role-dot" style="background:var(--color-danger)"></i><span>已证伪留档</span></span>
+          <span class="kicker-left"><i class="role-dot" style="background:var(--color-danger)"></i><span>红线剪除</span></span>
           <button class="mini-btn" data-act="restore" title="恢复为探索中">恢复</button>
         </div>
         <h3 class="card-title">${esc(n.title)}</h3>
@@ -306,37 +316,38 @@ function renderCards(visibleIds, childCountMap) {
         : (n.radarPack ? `RADAR · ${n.radarPack}` : (n.type === 'origin' ? '⚡ 生成 radar 探针' : ''));
 
       el.innerHTML = `
+        <span class="card-stripe" style="background:${stageColor}"></span>
+        ${n.type !== 'origin' ? '<span class="xy-handle left"></span>' : ''}
+        <span class="xy-handle right"></span>
         <div class="card-kicker">
           <span class="kicker-left">
             <i class="role-dot" style="background:${meta.color}"></i>
             <span>${esc(n.cat ? `${meta.label} · ${n.cat}` : meta.label)}</span>
           </span>
           <span>
-            ${n.status === 'starred' ? '<span class="status-tag starred">★ 重点深挖</span>' : ''}
-            <button class="mini-btn" data-act="star" title="标记/取消重点深挖">${n.status === 'starred' ? '取消重点' : '★ 重点'}</button>
+            <button class="mini-btn" data-act="star" title="标记/取消重点深挖">${n.status === 'starred' ? '已标重点' : '标重点'}</button>
           </span>
         </div>
         <h3 class="card-title">${esc(n.title)}</h3>
-        <div class="card-summary">${esc(n.summary || '双击卡片补充商业逻辑、第一步与证据勾选项…')}</div>
+        <div class="card-summary">${esc(n.summary || '点击详情补充商业逻辑、第一步与证据勾选项…')}</div>
         <div class="card-specs">
           ${n.earn ? `<span class="spec-pill">${esc(n.earn)}</span>` : ''}
-          ${n.barrier ? `<span class="spec-pill">门槛 · ${esc(n.barrier)}</span>` : ''}
-          ${radarBadgeText ? `<button class="radar-pill-trigger" data-act="radar" title="打开 radar 模块覆盖度矩阵与真实来源账本">${esc(radarBadgeText)}</button>` : ''}
+          ${radarBadgeText ? `<button class="radar-pill-trigger" data-act="radar" title="打开右侧 radar 覆盖度矩阵与真实来源账本">${esc(radarBadgeText)}</button>` : ''}
         </div>
         <div class="card-footer">
-          <div class="evidence-meter" title="双击卡片勾选 6 维人工推演进度（草稿）；客观核验请看上方 RADAR 徽标">
+          <div class="evidence-meter" title="右侧抽屉勾选 6 维人工自评进度；客观核验请看 RADAR 徽标">
             <span class="ticks">${ticksHtml}</span>
             <span>${filledEv}/6 人工自评</span>
           </div>
           <div class="card-mini-actions">
             ${n.type === 'origin'
-              ? `<button class="mini-btn" data-act="archive" title="收起整棵树回后台归档柜（数据保留）">收起归档</button>`
+              ? `<button class="mini-btn" data-act="archive" title="收起整棵树回后台归档柜（数据保留）">归档</button>`
               : `<button class="mini-btn" data-act="falsify" title="证伪淘汰并保留死因">证伪</button>`}
-            <button class="mini-btn" data-act="edit" title="原位编辑全部字段">编辑</button>
+            <button class="mini-btn" data-act="edit" title="在右侧抽屉查看并编辑全部字段">详情</button>
           </div>
         </div>
         <div class="card-handles-right">
-          <button class="handle-pill accent" data-act="sprout" title="第一性原理提问式原地裂变">+</button>
+          <button class="handle-pill accent" data-act="sprout" title="4 视角死磕提问裂变">+</button>
           ${descCount > 0 ? `
             <button class="handle-pill" data-act="collapse" title="${n.collapsed ? '展开下游分支' : '折叠收起下游分支'}">
               ${n.collapsed ? '+' + descCount : '−' + descCount}
@@ -438,9 +449,7 @@ function bindCardInteractions(el, n, visibleNodes) {
   el.addEventListener('dblclick', (ev) => {
     if (ev.target.closest('button')) return;
     ev.stopPropagation();
-    ui.editingId = n.id;
-    ui.composer = null;
-    renderAll();
+    openInspectorSheet(n, 'detail');
   });
 
   el.addEventListener('pointerenter', () => {
@@ -497,13 +506,11 @@ function bindCardInteractions(el, n, visibleNodes) {
   });
 
   onBtn('[data-act="edit"]', () => {
-    ui.editingId = n.id;
-    ui.composer = null;
-    renderAll();
+    openInspectorSheet(n, 'detail');
   });
 
   onBtn('[data-act="radar"]', () => {
-    openRadarModal(n);
+    openInspectorSheet(n, n.radarPack ? 'matrix' : 'probe');
   });
 
   onBtn('[data-act="collapse"]', () => {
@@ -826,7 +833,7 @@ function drawMinimap() {
   const vwW = window.innerWidth / ui.zoom;
   const vwH = window.innerHeight / ui.zoom;
   const vp = toMini(vwLeft, vwTop);
-  ctx.strokeStyle = accent;
+  ctx.strokeStyle = style.getPropertyValue('--color-border-emphasized').trim() || 'rgba(255,255,255,0.28)';
   ctx.lineWidth = 1.2;
   ctx.strokeRect(vp.x, vp.y, vwW * scale, vwH * scale);
 }
@@ -1089,10 +1096,10 @@ function fitAllCards(animate = false) {
     maxY = Math.max(maxY, n.y + 110);
   }
   const availW = Math.max(320, window.innerWidth - 96);
-  const availH = Math.max(280, window.innerHeight - 175);
-  const nextZoom = Math.max(0.5, Math.min(0.95, Math.min(availW / (maxX - minX), availH / (maxY - minY))));
+  const availH = Math.max(280, window.innerHeight - 215);
+  const nextZoom = Math.max(0.5, Math.min(0.92, Math.min(availW / (maxX - minX), availH / (maxY - minY))));
   const cx = (minX + maxX) / 2;
-  const cy = (minY + maxY) / 2 + 12;
+  const cy = (minY + maxY) / 2 - 22;
   if (animate) {
     flyToWorld(cx, cy, nextZoom);
   } else {
@@ -1143,21 +1150,48 @@ function getBranchNodesForOrigin(originId) {
 }
 
 async function openRadarModal(node) {
+  return openInspectorSheet(node, node.radarPack ? 'matrix' : 'probe');
+}
+
+function findAncestorOriginPack(node) {
+  if (node.radarPack) return node.radarPack;
+  let curId = node.id;
+  const seen = new Set([curId]);
+  for (let i = 0; i < 8; i++) {
+    const edge = store.doc.edges.find(e => e.target === curId);
+    if (!edge || seen.has(edge.source)) break;
+    seen.add(edge.source);
+    const parent = store.doc.nodes.find(x => x.id === edge.source);
+    if (!parent) break;
+    if (parent.radarPack) return parent.radarPack;
+    curId = parent.id;
+  }
+  return '';
+}
+
+async function openInspectorSheet(node, tab = 'detail') {
   ui.radarModal.nodeId = node.id;
-  ui.radarModal.probeMode = !node.radarPack;
-  const currentSlug = node.radarPack || '';
+  const currentSlug = findAncestorOriginPack(node);
   ui.radarModal.pack = currentSlug;
-  ui.radarModal.tab = 'matrix';
+  ui.radarModal.probeMode = tab === 'probe';
+  ui.radarModal.tab = tab === 'probe' ? 'matrix' : tab;
   radarModal.classList.add('open');
 
-  $('radarModalTitle').textContent = `radar 证据审计 · ${node.title}`;
+  $('radarModalTitle').textContent = node.title;
   renderRadarPackSelector(currentSlug);
 
-  if (!currentSlug) {
+  if (tab === 'probe' || (!currentSlug && tab !== 'detail')) {
     renderProbeComposer(node);
-  } else {
-    await loadRadarPackDetail(currentSlug);
+    return;
   }
+  if (tab === 'detail') {
+    if (currentSlug && (!ui.radarModal.detail || ui.radarModal.detail.pack !== currentSlug)) {
+      loadRadarPackDetail(currentSlug, true);
+    }
+    renderRadarModalContent();
+    return;
+  }
+  await loadRadarPackDetail(currentSlug);
 }
 
 function renderRadarPackSelector(selectedSlug) {
@@ -1253,15 +1287,17 @@ function renderProbeComposer(node) {
   };
 }
 
-async function loadRadarPackDetail(slug) {
+async function loadRadarPackDetail(slug, keepCurrentTab = false) {
   ui.radarModal.probeMode = false;
   ui.radarModal.pack = slug;
   if (!slug) {
     const node = store.doc.nodes.find(x => x.id === ui.radarModal.nodeId);
-    if (node) renderProbeComposer(node);
+    if (node && !keepCurrentTab) renderProbeComposer(node);
     return;
   }
-  $('radarSummaryBar').textContent = `正在读取 ${slug} 的覆盖度矩阵、商业主张与来源账本…`;
+  if (!keepCurrentTab) {
+    $('radarSummaryBar').textContent = `正在读取 ${slug} 的覆盖度矩阵、商业主张与来源账本…`;
+  }
   try {
     const res = await fetch('/api/radar/runs/' + encodeURIComponent(slug));
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -1269,15 +1305,182 @@ async function loadRadarPackDetail(slug) {
     ui.radarModal.detail = detail;
     renderRadarModalContent();
   } catch (err) {
-    $('radarSummaryBar').textContent = '读取 radar 数据失败: ' + err.message;
-    $('radarBody').innerHTML = '';
+    if (!keepCurrentTab) {
+      $('radarSummaryBar').textContent = '读取 radar 数据失败: ' + err.message;
+      $('radarBody').innerHTML = '';
+    }
   }
+}
+
+function renderNodeDetailInspector(node) {
+  const meta = ROLE_META[node.type] || ROLE_META.monetize;
+  const evState = Array.from({ length: 6 }, (_, i) => !!(node.evidence && node.evidence[i]));
+  const parentEdge = store.doc.edges.find(e => e.target === node.id);
+  const subtree = store.subtreeIdsOf(node.id);
+  const candidateParents = store.doc.nodes.filter(cand => !subtree.has(cand.id) && cand.onDesk !== false);
+
+  $('radarModalSub').textContent = `${meta.label}${node.cat ? ' · ' + node.cat : ''} · 在右侧精修字段，左侧画布实时同步`;
+  $('radarSummaryBar').innerHTML = `
+    <span class="lvl-badge ${node.status === 'starred' ? 'lvl-strong' : (node.status === 'falsified' ? 'lvl-none' : 'lvl-evidence')}">${esc(node.status || 'exploring')}</span>
+    <span style="color:var(--color-text-secondary);">线下实测：已跑 <b>${node.did || 0}</b> 次 · 有效 <b>${node.valid || 0}</b> 次</span>
+    ${node.radarPack ? `<span style="margin-left:auto;font-family:var(--font-mono);color:var(--color-edge-active);">${esc(node.radarPack)}</span>` : ''}
+  `;
+
+  const body = $('radarBody');
+  body.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div class="form-row">
+        <div>
+          <label style="display:block;font-size:10.5px;color:var(--color-text-muted);margin-bottom:3px;">状态</label>
+          <select class="form-select" id="shStatus" style="margin:0;">
+            <option value="exploring" ${node.status === 'exploring' ? 'selected' : ''}>探索中 (发芽)</option>
+            <option value="starred" ${node.status === 'starred' ? 'selected' : ''}>★ 重点深挖 (开花)</option>
+            ${node.type !== 'origin' ? `<option value="falsified" ${node.status === 'falsified' ? 'selected' : ''}>✕ 红线剪除 (证伪)</option>` : ''}
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-size:10.5px;color:var(--color-text-muted);margin-bottom:3px;">类型</label>
+          <input class="form-input" value="${esc(meta.label)}" disabled style="margin:0;opacity:0.7;">
+        </div>
+      </div>
+      <div>
+        <label style="display:block;font-size:10.5px;color:var(--color-text-muted);margin-bottom:3px;">标题</label>
+        <input class="form-input" id="shTitle" value="${esc(node.title)}" style="margin:0;">
+      </div>
+      <div>
+        <label style="display:block;font-size:10.5px;color:var(--color-text-muted);margin-bottom:3px;">核心商业逻辑 / 供需断层</label>
+        <textarea class="form-textarea" id="shSummary" rows="3" style="margin:0;">${esc(node.summary || '')}</textarea>
+      </div>
+      <div class="form-row">
+        <div>
+          <label style="display:block;font-size:10.5px;color:var(--color-text-muted);margin-bottom:3px;">预期收益 / 毛利</label>
+          <input class="form-input" id="shEarn" value="${esc(node.earn || '')}" style="margin:0;">
+        </div>
+        <div>
+          <label style="display:block;font-size:10.5px;color:var(--color-text-muted);margin-bottom:3px;">核心门槛</label>
+          <input class="form-input" id="shBarrier" value="${esc(node.barrier || '')}" style="margin:0;">
+        </div>
+      </div>
+      <div>
+        <label style="display:block;font-size:10.5px;color:var(--color-text-muted);margin-bottom:3px;">48 小时最小验证第一步</label>
+        <input class="form-input" id="shFirst" value="${esc(node.firstStep || '')}" style="margin:0;">
+      </div>
+      <div>
+        <label style="display:block;font-size:10.5px;color:var(--color-text-muted);margin-bottom:3px;">合规红线 / 证伪死因</label>
+        <textarea class="form-textarea" id="shRisk" rows="2" style="margin:0;">${esc(node.status === 'falsified' ? (node.killReason || node.risk || '') : (node.risk || ''))}</textarea>
+      </div>
+      <div class="form-row">
+        <div>
+          <label style="display:block;font-size:10.5px;color:var(--color-text-muted);margin-bottom:3px;">线下已测次数 (did)</label>
+          <input class="form-input" id="shDid" type="number" min="0" value="${node.did || 0}" style="margin:0;">
+        </div>
+        <div>
+          <label style="display:block;font-size:10.5px;color:var(--color-text-muted);margin-bottom:3px;">实测有效数 (valid)</label>
+          <input class="form-input" id="shValid" type="number" min="0" value="${node.valid || 0}" style="margin:0;">
+        </div>
+      </div>
+      ${node.type !== 'origin' ? `
+        <div>
+          <label style="display:block;font-size:10.5px;color:var(--color-text-muted);margin-bottom:3px;">上级挂载节点</label>
+          <select class="form-select" id="shParent" style="margin:0;">
+            ${candidateParents.map(cp => `
+              <option value="${esc(cp.id)}" ${parentEdge && parentEdge.source === cp.id ? 'selected' : ''}>${esc(cp.title)}</option>
+            `).join('')}
+          </select>
+        </div>
+      ` : ''}
+      <div>
+        <div style="font-size:10.5px;color:var(--color-text-muted);margin-bottom:4px;">6 维人工自评进度（草稿）</div>
+        <div class="evidence-checks" style="margin:0;">
+          ${EVIDENCE_DIMS.map((dim, idx) => `
+            <button type="button" class="ev-check ${evState[idx] ? 'checked' : ''}" data-shev="${idx}">${esc(dim)}</button>
+          `).join('')}
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--color-border);">
+        <button type="button" class="pill-btn" id="shDelete" style="color:var(--color-danger);border-color:rgba(239,68,68,0.35);">
+          ${node.type === 'origin' ? '收起归档' : '删除分支'}
+        </button>
+        <button type="button" class="pill-btn primary" id="shSave">保存修改</button>
+      </div>
+    </div>
+  `;
+
+  body.querySelectorAll('[data-shev]').forEach(btn => {
+    btn.onclick = () => {
+      const i = parseInt(btn.dataset.shev, 10);
+      evState[i] = !evState[i];
+      btn.classList.toggle('checked', evState[i]);
+    };
+  });
+
+  $('shDelete').onclick = () => {
+    store.checkpoint();
+    if (node.type === 'origin') {
+      node.onDesk = false;
+      toast(`已将「${node.title}」收起归档`);
+    } else {
+      const delIds = store.subtreeIdsOf(node.id);
+      store.doc.nodes = store.doc.nodes.filter(x => !delIds.has(x.id));
+      store.doc.edges = store.doc.edges.filter(e => !delIds.has(e.source) && !delIds.has(e.target));
+      store.doc.bridges = store.doc.bridges.filter(b => !delIds.has(b.source) && !delIds.has(b.target));
+      toast('已删除分支（可按 Ctrl+Z 撤销）');
+    }
+    radarModal.classList.remove('open');
+    tidyDeskLayout(store.doc);
+    store.saveQuiet();
+    renderAll();
+  };
+
+  $('shSave').onclick = () => {
+    const title = $('shTitle').value.trim();
+    if (!title) { toast('标题不能为空'); return; }
+    store.checkpoint();
+    node.title = title;
+    node.summary = $('shSummary').value.trim();
+    node.earn = $('shEarn').value.trim();
+    node.barrier = $('shBarrier').value.trim();
+    node.firstStep = $('shFirst').value.trim();
+    const riskVal = $('shRisk').value.trim();
+    node.status = $('shStatus').value;
+    if (node.status === 'falsified') node.killReason = riskVal || '经测算淘汰';
+    else node.risk = riskVal;
+    node.did = Math.max(0, parseInt($('shDid').value, 10) || 0);
+    node.valid = Math.max(0, parseInt($('shValid').value, 10) || 0);
+    node.evidence = evState;
+
+    const parentSel = $('shParent');
+    if (parentSel && parentSel.value && parentEdge && parentEdge.source !== parentSel.value) {
+      parentEdge.source = parentSel.value;
+      tidyDeskLayout(store.doc);
+    }
+    store.saveQuiet();
+    renderAll();
+    renderRadarModalContent();
+    toast('已保存节点更新');
+  };
 }
 
 function renderRadarModalContent() {
   if (ui.radarModal.probeMode) return;
+  document.querySelectorAll('[data-rtab]').forEach(t => {
+    t.classList.toggle('active', t.dataset.rtab === ui.radarModal.tab);
+  });
+
+  if (ui.radarModal.tab === 'detail') {
+    const node = store.doc.nodes.find(x => x.id === ui.radarModal.nodeId);
+    if (node) {
+      renderNodeDetailInspector(node);
+      return;
+    }
+  }
+
   const detail = ui.radarModal.detail;
-  if (!detail) return;
+  if (!detail) {
+    $('radarSummaryBar').innerHTML = `当前节点尚未绑定 radar 分析包，可在上方下拉框选择分析包或点击「探针」一键生成。`;
+    $('radarBody').innerHTML = '';
+    return;
+  }
   const cov = detail.coverage;
   if (!cov) {
     $('radarSummaryBar').innerHTML = `该分析包（<b>${esc(detail.pack)}</b>）尚无运行结果，请点击右上角「运行 radar 重算」。`;
